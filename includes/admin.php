@@ -71,12 +71,17 @@ final class TeamAdmin
                 'not_found'     => __('No departments found', 'wp-team-manager'),
             ],
             'hierarchical'      => true,
+            // Team members are not public, so a public department archive was
+            // an empty page, listed in the sitemap, and its /department/ rule
+            // could take the URL of a real page with that slug.
+            'public'            => false,
+            'publicly_queryable' => false,
             'show_ui'           => true,
             'show_in_menu'      => false,
             'show_admin_column' => true,
             'show_in_rest'      => true,
-            'query_var'         => true,
-            'rewrite'           => ['slug' => 'department'],
+            'query_var'         => false,
+            'rewrite'           => false,
         ]);
     }
 

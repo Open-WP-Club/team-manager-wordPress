@@ -33,5 +33,14 @@ if (!is_wp_error($terms)) {
 delete_option('team_members_per_row');
 delete_option('team_member_gap');
 
-// Remove transient cache
-delete_transient('team_members_cache');
+// Remove the cached output
+global $wpdb;
+$wpdb->query(
+    $wpdb->prepare(
+        "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+        $wpdb->esc_like('_transient_team_members_cache') . '%',
+        $wpdb->esc_like('_transient_timeout_team_members_cache') . '%'
+    )
+);
+delete_option('team_members_cache_version');
+delete_option('team_manager_version');
