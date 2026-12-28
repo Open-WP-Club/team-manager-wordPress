@@ -13,6 +13,8 @@ declare(strict_types=1);
  * Author: OpenWPClub.com
  * License: GPL v2 or later
  * Text Domain: wp-team-manager
+ * Author URI: https://openwpclub.com/
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
 defined('ABSPATH') || exit;
