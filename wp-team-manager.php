@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Tested up to: 7.1.4
  * Plugin URI: https://openwpclub.com
  * Description: Manages and displays team members with customizable layouts
- * Version: 3.0.1
+ * Version: 3.1.0
  * Requires at least: 6.9
  * Requires PHP: 8.3
  * Author: OpenWPClub.com
@@ -22,7 +22,7 @@ defined('ABSPATH') || exit;
 define('TEAM_PLUGIN_PATH', plugin_dir_path(__FILE__));
 define('TEAM_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('TEAM_CACHE_KEY', 'team_members_cache');
-define('TEAM_VERSION', '3.0.1');
+define('TEAM_VERSION', '3.1.0');
 
 require_once TEAM_PLUGIN_PATH . 'includes/admin.php';
 require_once TEAM_PLUGIN_PATH . 'includes/cache.php';
