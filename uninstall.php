@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 defined('WP_UNINSTALL_PLUGIN') || exit;
 
+// Keep everything when the site owner chose to keep the data.
+if ('yes' === get_option('team_manager_keep_data')) {
+    return;
+}
+
 // Remove all team member posts and their meta
 $posts = get_posts([
     'post_type'      => 'team_member',
@@ -17,6 +22,8 @@ foreach ($posts as $post_id) {
 }
 
 // Remove taxonomy terms
+// The taxonomy is not registered while uninstalling, and get_terms() refuses an unknown one.
+register_taxonomy('team_department', 'team_member');
 $terms = get_terms([
     'taxonomy'   => 'team_department',
     'hide_empty' => false,
@@ -44,3 +51,5 @@ $wpdb->query(
 );
 delete_option('team_members_cache_version');
 delete_option('team_manager_version');
+
+delete_option('team_manager_keep_data');
