@@ -215,8 +215,8 @@ final class TeamAdmin
                         <td>
                             <select name="team_members_per_row" id="team_members_per_row">
                                 <?php for ($i = 1; $i <= 6; $i++): ?>
-                                    <option value="<?php echo $i; ?>" <?php selected($members_per_row, $i); ?>>
-                                        <?php echo $i; ?> <?php echo $i === 1 ? __('Member', 'wp-team-manager') : __('Members', 'wp-team-manager'); ?>
+                                    <option value="<?php echo (int) $i; ?>" <?php selected($members_per_row, $i); ?>>
+                                        <?php echo (int) $i; ?> <?php echo $i === 1 ? esc_html__('Member', 'wp-team-manager') : esc_html__('Members', 'wp-team-manager'); ?>
                                     </option>
                                 <?php endfor; ?>
                             </select>
@@ -329,7 +329,7 @@ final class TeamAdmin
     public function renderTeamPage(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(__('You do not have permission to access this page.', 'wp-team-manager'));
+            wp_die(esc_html__('You do not have permission to access this page.', 'wp-team-manager'));
         }
         ?>
         <div class="wrap team-members-admin">

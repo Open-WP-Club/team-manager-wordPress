@@ -30,11 +30,11 @@ final class TeamCSV
     public function exportMembers(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'wp-team-manager'));
+            wp_die(esc_html__('Unauthorized access', 'wp-team-manager'));
         }
 
         if (!wp_verify_nonce($_GET['_wpnonce'] ?? '', 'team_export_members')) {
-            wp_die(__('Security check failed', 'wp-team-manager'));
+            wp_die(esc_html__('Security check failed', 'wp-team-manager'));
         }
 
         $members = get_posts([
@@ -53,7 +53,7 @@ final class TeamCSV
 
         $output = fopen('php://output', 'w');
         if ($output === false) {
-            wp_die(__('Failed to create output stream', 'wp-team-manager'));
+            wp_die(esc_html__('Failed to create output stream', 'wp-team-manager'));
         }
 
         // UTF-8 BOM for Excel compatibility
@@ -93,11 +93,11 @@ final class TeamCSV
     public function exportDepartments(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Unauthorized access', 'wp-team-manager'));
+            wp_die(esc_html__('Unauthorized access', 'wp-team-manager'));
         }
 
         if (!wp_verify_nonce($_GET['_wpnonce'] ?? '', 'team_export_departments')) {
-            wp_die(__('Security check failed', 'wp-team-manager'));
+            wp_die(esc_html__('Security check failed', 'wp-team-manager'));
         }
 
         $departments = get_terms([
@@ -114,7 +114,7 @@ final class TeamCSV
 
         $output = fopen('php://output', 'w');
         if ($output === false) {
-            wp_die(__('Failed to create output stream', 'wp-team-manager'));
+            wp_die(esc_html__('Failed to create output stream', 'wp-team-manager'));
         }
 
         // UTF-8 BOM for Excel compatibility
