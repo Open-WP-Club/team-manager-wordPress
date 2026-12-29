@@ -89,7 +89,7 @@ final class TeamShortcode
 
         ob_start();
         ?>
-        <div class="team-members-grid">
+        <div class="team-manager-grid">
             <?php foreach ($team_members as $member):
                 $name = get_post_meta($member->ID, '_team_member_name', true);
                 $email = get_post_meta($member->ID, '_team_member_email', true);
@@ -97,11 +97,11 @@ final class TeamShortcode
                 $departments = wp_get_object_terms($member->ID, 'team_department');
                 $department_names = !is_wp_error($departments) ? wp_list_pluck($departments, 'name') : [];
                 ?>
-                <div class="team-member">
+                <div class="team-manager-member">
                     <?php if (has_post_thumbnail($member->ID)): ?>
-                        <?php echo get_the_post_thumbnail($member->ID, 'medium', ['class' => 'team-member-image']); ?>
+                        <?php echo get_the_post_thumbnail($member->ID, 'medium', ['class' => 'team-manager-member-image']); ?>
                     <?php else: ?>
-                        <div class="default-avatar">
+                        <div class="team-manager-avatar">
                             <img src="<?php echo esc_url(TEAM_PLUGIN_URL . 'assets/images/default.svg'); ?>"
                                  alt="<?php esc_attr_e('Default Avatar', 'wp-team-manager'); ?>"
                                  loading="lazy">
@@ -111,17 +111,17 @@ final class TeamShortcode
                     <h3><?php echo esc_html((string) $name); ?></h3>
 
                     <?php if (!empty($department_names)): ?>
-                        <div class="department"><?php echo esc_html(implode(', ', $department_names)); ?></div>
+                        <div class="team-manager-department"><?php echo esc_html(implode(', ', $department_names)); ?></div>
                     <?php endif; ?>
 
                     <?php if ($email): ?>
-                        <div class="email">
+                        <div class="team-manager-email">
                             <a href="mailto:<?php echo esc_attr((string) $email); ?>"><?php echo esc_html((string) $email); ?></a>
                         </div>
                     <?php endif; ?>
 
                     <?php if ($website): ?>
-                        <div class="website">
+                        <div class="team-manager-website">
                             <a href="<?php echo esc_url((string) $website); ?>" target="_blank" rel="noopener">
                                 <?php esc_html_e('Website', 'wp-team-manager'); ?>
                             </a>
