@@ -49,6 +49,12 @@ final class TeamAdmin
             'sanitize_callback' => static fn($v): int => max(0, min(100, absint($v))),
         ]);
 
+        register_setting('team_settings', 'team_manager_keep_data', [
+            'type'              => 'string',
+            'default'           => 'no',
+            'sanitize_callback' => static fn($v): string => 'yes' === $v ? 'yes' : 'no',
+        ]);
+
         if (get_option('team_members_per_row') === false) {
             update_option('team_members_per_row', 4);
         }
@@ -234,6 +240,16 @@ final class TeamAdmin
                                    min="0"
                                    max="100">
                             <p class="description"><?php esc_html_e('Minimum: 0px, Maximum: 100px', 'wp-team-manager'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><?php esc_html_e( 'Uninstall', 'wp-team-manager' ); ?></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" name="team_manager_keep_data" value="yes" <?php checked( 'yes', get_option( 'team_manager_keep_data' ) ); ?> />
+                                <?php esc_html_e( 'Keep data when the plugin is deleted', 'wp-team-manager' ); ?>
+                            </label>
+                            <p class="description"><?php esc_html_e( 'When unticked, deleting the plugin from the Plugins screen also removes the team members, departments and settings.', 'wp-team-manager' ); ?></p>
                         </td>
                     </tr>
                 </table>
