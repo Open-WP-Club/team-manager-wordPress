@@ -31,7 +31,7 @@ final class TeamCSV {
 			wp_die( esc_html__( 'Unauthorized access', 'wp-team-manager' ) );
 		}
 
-		if ( ! wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'team_export_members' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'team_export_members' ) ) {
 			wp_die( esc_html__( 'Security check failed', 'wp-team-manager' ) );
 		}
 
@@ -98,7 +98,7 @@ final class TeamCSV {
 			wp_die( esc_html__( 'Unauthorized access', 'wp-team-manager' ) );
 		}
 
-		if ( ! wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'team_export_departments' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ?? '' ) ), 'team_export_departments' ) ) {
 			wp_die( esc_html__( 'Security check failed', 'wp-team-manager' ) );
 		}
 
@@ -152,15 +152,20 @@ final class TeamCSV {
 			wp_send_json_error( [ 'message' => __( 'Unauthorized access', 'wp-team-manager' ) ] );
 		}
 
-		if ( ! wp_verify_nonce( $_POST['_wpnonce'] ?? '', 'team_import_members' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'team_import_members' ) ) {
 			wp_send_json_error( [ 'message' => __( 'Security check failed', 'wp-team-manager' ) ] );
 		}
 
-		if ( ! isset( $_FILES['csv_file'] ) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK ) {
+		if ( ! isset( $_FILES['csv_file']['error'], $_FILES['csv_file']['tmp_name'] ) || UPLOAD_ERR_OK !== $_FILES['csv_file']['error'] ) {
 			wp_send_json_error( [ 'message' => __( 'No file uploaded or upload error', 'wp-team-manager' ) ] );
 		}
 
-		$file            = $_FILES['csv_file']['tmp_name'];
+		// A temporary path set by PHP; is_uploaded_file() rejects anything else.
+		$file = sanitize_text_field( $_FILES['csv_file']['tmp_name'] );
+		if ( ! is_uploaded_file( $file ) ) {
+			wp_send_json_error( [ 'message' => __( 'No file uploaded or upload error', 'wp-team-manager' ) ] );
+		}
+
 		$download_images = isset( $_POST['download_images'] ) && $_POST['download_images'] === '1';
 
 		$handle = fopen( $file, 'r' );
@@ -360,15 +365,19 @@ final class TeamCSV {
 			wp_send_json_error( [ 'message' => __( 'Unauthorized access', 'wp-team-manager' ) ] );
 		}
 
-		if ( ! wp_verify_nonce( $_POST['_wpnonce'] ?? '', 'team_import_departments' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ?? '' ) ), 'team_import_departments' ) ) {
 			wp_send_json_error( [ 'message' => __( 'Security check failed', 'wp-team-manager' ) ] );
 		}
 
-		if ( ! isset( $_FILES['csv_file'] ) || $_FILES['csv_file']['error'] !== UPLOAD_ERR_OK ) {
+		if ( ! isset( $_FILES['csv_file']['error'], $_FILES['csv_file']['tmp_name'] ) || UPLOAD_ERR_OK !== $_FILES['csv_file']['error'] ) {
 			wp_send_json_error( [ 'message' => __( 'No file uploaded or upload error', 'wp-team-manager' ) ] );
 		}
 
-		$file = $_FILES['csv_file']['tmp_name'];
+		// A temporary path set by PHP; is_uploaded_file() rejects anything else.
+		$file = sanitize_text_field( $_FILES['csv_file']['tmp_name'] );
+		if ( ! is_uploaded_file( $file ) ) {
+			wp_send_json_error( [ 'message' => __( 'No file uploaded or upload error', 'wp-team-manager' ) ] );
+		}
 
 		$handle = fopen( $file, 'r' );
 		if ( $handle === false ) {
