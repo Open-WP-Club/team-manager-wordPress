@@ -17,12 +17,12 @@ declare(strict_types=1);
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
-define('TEAM_PLUGIN_PATH', plugin_dir_path(__FILE__));
-define('TEAM_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('TEAM_CACHE_KEY', 'team_members_cache');
-define('TEAM_VERSION', '3.1.0');
+define( 'TEAM_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
+define( 'TEAM_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+define( 'TEAM_CACHE_KEY', 'team_members_cache' );
+define( 'TEAM_VERSION', '3.1.0' );
 
 require_once TEAM_PLUGIN_PATH . 'includes/admin.php';
 require_once TEAM_PLUGIN_PATH . 'includes/cache.php';
@@ -30,82 +30,91 @@ require_once TEAM_PLUGIN_PATH . 'includes/csv.php';
 require_once TEAM_PLUGIN_PATH . 'includes/meta.php';
 require_once TEAM_PLUGIN_PATH . 'includes/shortcode.php';
 
-final class TeamMembers
-{
-    private static ?TeamMembers $instance = null;
+final class TeamMembers {
 
-    public static function init(): self
-    {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
+	private static ?TeamMembers $instance = null;
 
-    private function __construct()
-    {
-        add_action('init', [$this, 'registerPostType']);
-        add_action('wp_enqueue_scripts', [$this, 'registerFrontendStyles']);
+	public static function init(): self {
+		if ( self::$instance === null ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
 
-        TeamAdmin::init();
-        TeamCache::init();
-        TeamCSV::init();
-        TeamMeta::init();
-        TeamShortcode::init();
-    }
+	private function __construct() {
+		add_action( 'init', [ $this, 'registerPostType' ] );
+		add_action( 'wp_enqueue_scripts', [ $this, 'registerFrontendStyles' ] );
 
-    public function registerPostType(): void
-    {
-        register_post_type('team_member', [
-            'labels' => [
-                'name'               => __('Team Members', 'wp-team-manager'),
-                'singular_name'      => __('Team Member', 'wp-team-manager'),
-                'add_new'            => __('Add New Member', 'wp-team-manager'),
-                'add_new_item'       => __('Add New Team Member', 'wp-team-manager'),
-                'edit_item'          => __('Edit Team Member', 'wp-team-manager'),
-                'new_item'           => __('New Team Member', 'wp-team-manager'),
-                'view_item'          => __('View Team Member', 'wp-team-manager'),
-                'search_items'       => __('Search Team Members', 'wp-team-manager'),
-                'not_found'          => __('No team members found', 'wp-team-manager'),
-                'not_found_in_trash' => __('No team members found in trash', 'wp-team-manager'),
-            ],
-            'public'             => false,
-            'publicly_queryable' => false,
-            'show_ui'            => true,
-            'show_in_menu'       => false,
-            'show_in_rest'       => true,
-            'supports'           => ['title', 'thumbnail', 'custom-fields', 'page-attributes'],
-            'has_archive'        => false,
-            'rewrite'            => false,
-        ]);
-    }
+		TeamAdmin::init();
+		TeamCache::init();
+		TeamCSV::init();
+		TeamMeta::init();
+		TeamShortcode::init();
+	}
 
-    public function registerFrontendStyles(): void
-    {
-        wp_register_style(
-            'team-members',
-            TEAM_PLUGIN_URL . 'assets/css/team-members.css',
-            [],
-            TEAM_VERSION
-        );
-    }
+	public function registerPostType(): void {
+		register_post_type(
+			'team_member',
+			[
+				'labels'             => [
+					'name'               => __( 'Team Members', 'wp-team-manager' ),
+					'singular_name'      => __( 'Team Member', 'wp-team-manager' ),
+					'add_new'            => __( 'Add New Member', 'wp-team-manager' ),
+					'add_new_item'       => __( 'Add New Team Member', 'wp-team-manager' ),
+					'edit_item'          => __( 'Edit Team Member', 'wp-team-manager' ),
+					'new_item'           => __( 'New Team Member', 'wp-team-manager' ),
+					'view_item'          => __( 'View Team Member', 'wp-team-manager' ),
+					'search_items'       => __( 'Search Team Members', 'wp-team-manager' ),
+					'not_found'          => __( 'No team members found', 'wp-team-manager' ),
+					'not_found_in_trash' => __( 'No team members found in trash', 'wp-team-manager' ),
+				],
+				'public'             => false,
+				'publicly_queryable' => false,
+				'show_ui'            => true,
+				'show_in_menu'       => false,
+				'show_in_rest'       => true,
+				'supports'           => [ 'title', 'thumbnail', 'custom-fields', 'page-attributes' ],
+				'has_archive'        => false,
+				'rewrite'            => false,
+			]
+		);
+	}
+
+	public function registerFrontendStyles(): void {
+		wp_register_style(
+			'team-members',
+			TEAM_PLUGIN_URL . 'assets/css/team-members.css',
+			[],
+			TEAM_VERSION
+		);
+	}
 }
 
-register_activation_hook(__FILE__, static function (): void {
-    flush_rewrite_rules();
-});
+register_activation_hook(
+	__FILE__,
+	static function (): void {
+		flush_rewrite_rules();
+	}
+);
 
-register_deactivation_hook(__FILE__, static function (): void {
-    flush_rewrite_rules();
-});
+register_deactivation_hook(
+	__FILE__,
+	static function (): void {
+		flush_rewrite_rules();
+	}
+);
 
-add_action('plugins_loaded', [TeamMembers::class, 'init']);
+add_action( 'plugins_loaded', [ TeamMembers::class, 'init' ] );
 
 // After an update, rebuild the rewrite rules once so the department rules of
 // earlier versions go away.
-add_action('init', static function (): void {
-    if (get_option('team_manager_version') !== TEAM_VERSION) {
-        flush_rewrite_rules(false);
-        update_option('team_manager_version', TEAM_VERSION, true);
-    }
-}, 99);
+add_action(
+	'init',
+	static function (): void {
+		if ( get_option( 'team_manager_version' ) !== TEAM_VERSION ) {
+			flush_rewrite_rules( false );
+			update_option( 'team_manager_version', TEAM_VERSION, true );
+		}
+	},
+	99
+);

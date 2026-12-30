@@ -2,142 +2,142 @@
 
 declare(strict_types=1);
 
-defined('ABSPATH') || exit;
+defined( 'ABSPATH' ) || exit;
 
-final class TeamShortcode
-{
-    private static bool $styles_enqueued = false;
+final class TeamShortcode {
 
-    public static function init(): void
-    {
-        add_shortcode('team_members', [self::class, 'render']);
-        add_action('wp_enqueue_scripts', [self::class, 'maybeEnqueueStyles']);
-    }
+	private static bool $styles_enqueued = false;
 
-    public static function maybeEnqueueStyles(): void
-    {
-        if (!is_singular()) {
-            return;
-        }
+	public static function init(): void {
+		add_shortcode( 'team_members', [ self::class, 'render' ] );
+		add_action( 'wp_enqueue_scripts', [ self::class, 'maybeEnqueueStyles' ] );
+	}
 
-        global $post;
-        if (!$post || !has_shortcode($post->post_content, 'team_members')) {
-            return;
-        }
+	public static function maybeEnqueueStyles(): void {
+		if ( ! is_singular() ) {
+			return;
+		}
 
-        self::enqueueStyles();
-    }
+		global $post;
+		if ( ! $post || ! has_shortcode( $post->post_content, 'team_members' ) ) {
+			return;
+		}
 
-    private static function enqueueStyles(): void
-    {
-        if (self::$styles_enqueued) {
-            return;
-        }
-        self::$styles_enqueued = true;
+		self::enqueueStyles();
+	}
 
-        wp_enqueue_style('team-members');
+	private static function enqueueStyles(): void {
+		if ( self::$styles_enqueued ) {
+			return;
+		}
+		self::$styles_enqueued = true;
 
-        $members_per_row = (int) get_option('team_members_per_row', 4);
-        $gap = (int) get_option('team_member_gap', 20);
+		wp_enqueue_style( 'team-members' );
 
-        wp_add_inline_style('team-members', ".team-members-grid{--members-per-row:{$members_per_row};--team-gap:{$gap}px}");
-    }
+		$members_per_row = (int) get_option( 'team_members_per_row', 4 );
+		$gap             = (int) get_option( 'team_member_gap', 20 );
 
-    /**
-     * @param array<string, mixed>|string $atts
-     */
-    public static function render(array|string $atts = []): string
-    {
-        self::enqueueStyles();
+		wp_add_inline_style( 'team-members', ".team-members-grid{--members-per-row:{$members_per_row};--team-gap:{$gap}px}" );
+	}
 
-        $atts = shortcode_atts([
-            'department' => '',
-            'limit'      => -1,
-        ], $atts, 'team_members');
+	/**
+	 * @param array<string, mixed>|string $atts
+	 */
+	public static function render( array|string $atts = [] ): string {
+		self::enqueueStyles();
 
-        $department = sanitize_text_field($atts['department']);
-        $limit = (int) $atts['limit'];
+		$atts = shortcode_atts(
+			[
+				'department' => '',
+				'limit'      => -1,
+			],
+			$atts,
+			'team_members'
+		);
 
-        $cache_key = '_' . md5($department . '|' . $limit);
-        $cache = TeamCache::get($cache_key);
-        if ($cache !== false && is_string($cache)) {
-            return $cache;
-        }
+		$department = sanitize_text_field( $atts['department'] );
+		$limit      = (int) $atts['limit'];
 
-        $query_args = [
-            'post_type'      => 'team_member',
-            'posts_per_page' => $limit > 0 ? $limit : -1,
-            'orderby'        => 'menu_order title',
-            'order'          => 'ASC',
-        ];
+		$cache_key = '_' . md5( $department . '|' . $limit );
+		$cache     = TeamCache::get( $cache_key );
+		if ( $cache !== false && is_string( $cache ) ) {
+			return $cache;
+		}
 
-        if ($department !== '') {
-            $query_args['tax_query'] = [
-                [
-                    'taxonomy' => 'team_department',
-                    'field'    => 'slug',
-                    'terms'    => array_map('trim', explode(',', $department)),
-                ],
-            ];
-        }
+		$query_args = [
+			'post_type'      => 'team_member',
+			'posts_per_page' => $limit > 0 ? $limit : -1,
+			'orderby'        => 'menu_order title',
+			'order'          => 'ASC',
+		];
 
-        $team_members = get_posts($query_args);
+		if ( $department !== '' ) {
+			$query_args['tax_query'] = [
+				[
+					'taxonomy' => 'team_department',
+					'field'    => 'slug',
+					'terms'    => array_map( 'trim', explode( ',', $department ) ),
+				],
+			];
+		}
 
-        if (empty($team_members)) {
-            return '<p>' . esc_html__('No team members found.', 'wp-team-manager') . '</p>';
-        }
+		$team_members = get_posts( $query_args );
 
-        ob_start();
-        ?>
-        <div class="team-manager-grid">
-            <?php foreach ($team_members as $member):
-                $name = get_post_meta($member->ID, '_team_member_name', true);
-                $email = get_post_meta($member->ID, '_team_member_email', true);
-                $website = get_post_meta($member->ID, '_team_member_website', true);
-                $departments = wp_get_object_terms($member->ID, 'team_department');
-                $department_names = !is_wp_error($departments) ? wp_list_pluck($departments, 'name') : [];
-                ?>
-                <div class="team-manager-member">
-                    <?php if (has_post_thumbnail($member->ID)): ?>
-                        <?php echo get_the_post_thumbnail($member->ID, 'medium', ['class' => 'team-manager-member-image']); ?>
-                    <?php else: ?>
-                        <div class="team-manager-avatar">
-                            <img src="<?php echo esc_url(TEAM_PLUGIN_URL . 'assets/images/default.svg'); ?>"
-                                 alt="<?php esc_attr_e('Default Avatar', 'wp-team-manager'); ?>"
-                                 loading="lazy">
-                        </div>
-                    <?php endif; ?>
+		if ( empty( $team_members ) ) {
+			return '<p>' . esc_html__( 'No team members found.', 'wp-team-manager' ) . '</p>';
+		}
 
-                    <h3><?php echo esc_html((string) $name); ?></h3>
+		ob_start();
+		?>
+		<div class="team-manager-grid">
+			<?php foreach ( $team_members as $member ) :
+				$name             = get_post_meta( $member->ID, '_team_member_name', true );
+				$email            = get_post_meta( $member->ID, '_team_member_email', true );
+				$website          = get_post_meta( $member->ID, '_team_member_website', true );
+				$departments      = wp_get_object_terms( $member->ID, 'team_department' );
+				$department_names = ! is_wp_error( $departments ) ? wp_list_pluck( $departments, 'name' ) : [];
+				?>
+				<div class="team-manager-member">
+					<?php if ( has_post_thumbnail( $member->ID ) ) : ?>
+						<?php echo get_the_post_thumbnail( $member->ID, 'medium', [ 'class' => 'team-manager-member-image' ] ); ?>
+					<?php else : ?>
+						<div class="team-manager-avatar">
+							<img src="<?php echo esc_url( TEAM_PLUGIN_URL . 'assets/images/default.svg' ); ?>"
+								alt="<?php esc_attr_e( 'Default Avatar', 'wp-team-manager' ); ?>"
+								loading="lazy">
+						</div>
+					<?php endif; ?>
 
-                    <?php if (!empty($department_names)): ?>
-                        <div class="team-manager-department"><?php echo esc_html(implode(', ', $department_names)); ?></div>
-                    <?php endif; ?>
+					<h3><?php echo esc_html( (string) $name ); ?></h3>
 
-                    <?php if ($email): ?>
-                        <div class="team-manager-email">
-                            <a href="mailto:<?php echo esc_attr((string) $email); ?>"><?php echo esc_html((string) $email); ?></a>
-                        </div>
-                    <?php endif; ?>
+					<?php if ( ! empty( $department_names ) ) : ?>
+						<div class="team-manager-department"><?php echo esc_html( implode( ', ', $department_names ) ); ?></div>
+					<?php endif; ?>
 
-                    <?php if ($website): ?>
-                        <div class="team-manager-website">
-                            <a href="<?php echo esc_url((string) $website); ?>" target="_blank" rel="noopener">
-                                <?php esc_html_e('Website', 'wp-team-manager'); ?>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                </div>
-            <?php endforeach; ?>
-        </div>
-        <?php
-        $output = ob_get_clean();
+					<?php if ( $email ) : ?>
+						<div class="team-manager-email">
+							<a href="mailto:<?php echo esc_attr( (string) $email ); ?>"><?php echo esc_html( (string) $email ); ?></a>
+						</div>
+					<?php endif; ?>
 
-        if ($output !== false) {
-            TeamCache::set($output, $cache_key);
-            return $output;
-        }
+					<?php if ( $website ) : ?>
+						<div class="team-manager-website">
+							<a href="<?php echo esc_url( (string) $website ); ?>" target="_blank" rel="noopener">
+								<?php esc_html_e( 'Website', 'wp-team-manager' ); ?>
+							</a>
+						</div>
+					<?php endif; ?>
+				</div>
+			<?php endforeach; ?>
+		</div>
+		<?php
+		$output = ob_get_clean();
 
-        return '';
-    }
+		if ( $output !== false ) {
+			TeamCache::set( $output, $cache_key );
+			return $output;
+		}
+
+		return '';
+	}
 }
