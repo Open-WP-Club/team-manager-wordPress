@@ -32,7 +32,7 @@ final class TeamMeta {
 			return;
 		}
 
-		if ( ! wp_verify_nonce( $_POST['team_member_nonce'], 'team_member_meta' ) ) {
+		if ( ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['team_member_nonce'] ) ), 'team_member_meta' ) ) {
 			return;
 		}
 
@@ -51,8 +51,10 @@ final class TeamMeta {
 		];
 
 		foreach ( $fields as $field => $sanitize ) {
-			$value = isset( $_POST[ $field ] ) ? $sanitize( $_POST[ $field ] ) : '';
-			update_post_meta( $post_id, '_' . $field, $value );
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized by the function mapped to the field above.
+			$value = isset( $_POST[ $field ] ) ? $sanitize( wp_unslash( $_POST[ $field ] ) ) : '';
+			// update_post_meta() unslashes its value, so slash it back.
+			update_post_meta( $post_id, '_' . $field, wp_slash( $value ) );
 		}
 
 		if ( isset( $_POST['team_member_department'] ) && is_array( $_POST['team_member_department'] ) ) {
