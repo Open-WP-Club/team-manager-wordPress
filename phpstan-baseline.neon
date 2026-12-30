@@ -1,0 +1,13 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Strict comparison using \=\=\= between array and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 2
+			path: includes/csv.php
+
+		-
+			message: '#^Action callback returns TeamMembers but should not return anything\.$#'
+			identifier: phpstanWP.hookCallback.actionReturnValue
+			count: 1
+			path: wp-team-manager.php

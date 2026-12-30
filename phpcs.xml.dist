@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<ruleset name="wp-team-manager">
+	<description>Coding standard for wp-team-manager: the shared Open WP Club rules.</description>
+
+	<file>wp-team-manager.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+
+	<rule ref="OpenWPClub"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wp-team-manager"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="team"/>
+				<element value="wp_team_manager"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>
